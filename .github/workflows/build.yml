@@ -4,6 +4,10 @@ on:
   push:
   workflow_dispatch:
 
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
 
@@ -31,11 +35,14 @@ jobs:
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Install it and check the installed app
         shell: pwsh
+        timeout-minutes: 6
         run: |
           $setup = Start-Process dist\ImageToText-Setup.exe "/VERYSILENT /SUPPRESSMSGBOXES" -Wait -PassThru
           if ($setup.ExitCode) { throw "Installer failed: $($setup.ExitCode)" }
           $app = "$env:LOCALAPPDATA\Programs\Image to Text\Image to Text.exe"
-          $test = Start-Process $app "--self-test selftest" -Wait -PassThru
+          $test = Start-Process $app "--self-test selftest" -PassThru
+          $null = $test.Handle  # Needed to read the exit code later.
+          if (-not $test.WaitForExit(120000)) { throw "The app did not start, or stopped at an error window" }
           Get-Content selftest\result.txt
           if ($test.ExitCode) { throw "Self test failed" }
           $run = Start-Process $app -PassThru
