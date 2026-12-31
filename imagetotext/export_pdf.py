@@ -5,7 +5,7 @@ from pathlib import Path
 
 from PySide6.QtCore import QMarginsF, QRectF, QSizeF, Qt
 from PySide6.QtGui import (QAbstractTextDocumentLayout, QColor, QFont, QPageLayout, QPageSize, QPainter,
-                           QPalette, QPdfWriter, QTextDocument)
+                           QPalette, QPdfWriter, QTextCursor, QTextDocument, QTextFormat)
 
 from .document import Block, runs
 
@@ -53,6 +53,43 @@ def to_html(blocks: list[Block]) -> str:
     return "".join(out)
 
 
+def _split_at_page_turns(doc: QTextDocument, page_height: float) -> None:
+    """Cut paragraphs that run onto another page into one paragraph per page.
+
+    Otherwise Qt writes the last line of a page again on the next one. It is clipped, so nobody
+    sees it, but it turns up when the text is copied or searched.
+    """
+    cuts = []
+    layout = doc.documentLayout()
+    block = doc.begin()
+    while block.isValid():
+        top, lines = layout.blockBoundingRect(block).top(), block.layout()
+        page = None
+        for i in range(lines.lineCount()):
+            line = lines.lineAt(i)
+            here = int((top + line.y() + line.height() / 2) // page_height)
+            if page is not None and here != page:
+                cuts.append(block.position() + line.textStart())
+            page = here
+        block = block.next()
+
+    cursor = QTextCursor(doc)
+    cursor.beginEditBlock()
+    for position in reversed(cuts):
+        cursor.setPosition(position)
+        rest = cursor.blockFormat()
+        cursor.insertBlock()
+        rest.setTopMargin(0)
+        rest.setTextIndent(0)
+        rest.setPageBreakPolicy(QTextFormat.PageBreakFlag.PageBreak_Auto)
+        cursor.setBlockFormat(rest)
+        cursor.setPosition(position)
+        first = cursor.blockFormat()
+        first.setBottomMargin(0)
+        cursor.setBlockFormat(first)
+    cursor.endEditBlock()
+
+
 def export(blocks: list[Block], path: Path, page_size: str = "A4") -> None:
     """Write the PDF. Qt picks a fallback font for any script the main font lacks."""
     writer = QPdfWriter(str(path))
@@ -78,6 +115,7 @@ def export(blocks: list[Block], path: Path, page_size: str = "A4") -> None:
     doc.setDefaultStyleSheet(CSS)
     doc.setHtml(to_html(blocks))
     doc.setPageSize(body)
+    _split_at_page_turns(doc, body.height())
 
     painter = QPainter()
     if not painter.begin(writer):
@@ -93,7 +131,7 @@ def export(blocks: list[Block], path: Path, page_size: str = "A4") -> None:
             painter.save()
             painter.translate(MARGIN, MARGIN - area.top())
             painter.setClipRect(area)
-            # Slightly smaller, or a line touching the edge is also written, unseen, on the next page.
+            # Slightly smaller, so a paragraph touching the edge isn't also written on the next page.
             context.clip = area.adjusted(0, 1, 0, -1)
             doc.documentLayout().draw(painter, context)
             painter.restore()

@@ -1,5 +1,3 @@
-import re
-
 import pypdfium2
 import pytest
 from docx import Document
@@ -74,15 +72,27 @@ def test_docx(tmp_path):
     assert doc.paragraphs[-1].paragraph_format.page_break_before
 
 
+def pdf_text(path):
+    return [" ".join(p.get_textpage().get_text_range().split()) for p in pypdfium2.PdfDocument(path)]
+
+
 @pytest.mark.parametrize("size,width", [("A4", 595), ("Letter", 612)])
 def test_pdf(tmp_path, qapp, size, width):
     path = tmp_path / "a.pdf"
-    export_pdf.export(BLOCKS + [para(f"Paragraph {i}. " + "Words to fill the page. " * 30) for i in range(20)], path, size)
-    pdf = pypdfium2.PdfDocument(path)
-    assert pdf[0].get_width() == pytest.approx(width, abs=1)
-    pages = [re.sub(r"\s+", " ", p.get_textpage().get_text_range()) for p in pdf]
-    assert "Peñaflor ay may ₱500 & <b>." in pages[0] and "Ana" in pages[0]
-    assert "русский office first flow José" in pages[0]
-    assert "Last page" in pages[1] and "Last page" not in pages[0]
-    joined = " ".join(pages)
-    assert all(joined.count(f"Paragraph {i}. ") == 1 for i in range(20))
+    export_pdf.export(BLOCKS, path, size)
+    assert pypdfium2.PdfDocument(path)[0].get_width() == pytest.approx(width, abs=1)
+    first, second = pdf_text(path)
+    assert "Peñaflor ay may ₱500 & <b>." in first and "Ana" in first
+    assert "русский office first flow José" in first
+    assert "Last page" in second and "Last page" not in first
+
+
+@pytest.mark.parametrize("lead", range(6))
+def test_pdf_has_every_word_once_and_in_order(tmp_path, qapp, lead):
+    """Lines at page turns must not be lost or repeated, wherever the turn falls."""
+    words = [[f"w{i}x{j}" for j in range(110)] for i in range(25)]
+    table = Block("table", rows=[[f"w{i}y{j}" for j in range(3)] for i in range(80)])
+    export_pdf.export([para("Lead.")] * lead + [para(" ".join(w)) for w in words] + [table], tmp_path / "a.pdf")
+    pages = [page.removesuffix(str(n)) for n, page in enumerate(pdf_text(tmp_path / "a.pdf"), 1)]
+    # Spaces are ignored because the reader puts extra ones between the letters of small cells.
+    assert "".join("".join(pages).split()) == "Lead." * lead + "".join(sum(words + table.rows, []))
