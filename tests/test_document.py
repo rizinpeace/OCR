@@ -55,7 +55,7 @@ def test_offline_layout():
 
 
 BLOCKS = [
-    Block("heading", "Kabanata 1"), para("Si **Señor** Peñaflor ay may ₱500 & <b>."), para("字体 русский"),
+    Block("heading", "Kabanata 1"), para("Si **Señor** Peñaflor ay may ₱500 & <b>."), para("字体 русский office first flow José"),
     Block("bullet", "bullet item"), Block("numbered", "numbered item", marker="7."), Block("quote", "quoted"),
     Block("verse", "line one\nline two"), Block("table", rows=[["Name", "Age"], ["Ana", "31"]]),
     Block("caption", "Fig. 1"), Block("footnote", "a note", marker="2"),
@@ -67,7 +67,7 @@ def test_docx(tmp_path):
     export_docx.export(BLOCKS, path)
     doc = Document(path)
     texts = [p.text for p in doc.paragraphs]
-    assert texts[:3] == ["Kabanata 1", "Si Señor Peñaflor ay may ₱500 & <b>.", "字体 русский"]
+    assert texts[:3] == ["Kabanata 1", "Si Señor Peñaflor ay may ₱500 & <b>.", "字体 русский office first flow José"]
     assert "7.\tnumbered item" in texts and "line one\nline two" in texts
     assert doc.paragraphs[0].style.name == "Heading 1"
     assert doc.tables[0].cell(1, 0).text == "Ana"
@@ -82,6 +82,7 @@ def test_pdf(tmp_path, qapp, size, width):
     assert pdf[0].get_width() == pytest.approx(width, abs=1)
     pages = [re.sub(r"\s+", " ", p.get_textpage().get_text_range()) for p in pdf]
     assert "Peñaflor ay may ₱500 & <b>." in pages[0] and "Ana" in pages[0]
+    assert "русский office first flow José" in pages[0]
     assert "Last page" in pages[1] and "Last page" not in pages[0]
     joined = " ".join(pages)
     assert all(joined.count(f"Paragraph {i}. ") == 1 for i in range(20))

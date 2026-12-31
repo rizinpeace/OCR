@@ -65,8 +65,10 @@ def export(blocks: list[Block], path: Path, page_size: str = "A4") -> None:
     body = QSizeF(paper.width() - 2 * MARGIN, paper.height() - 2 * MARGIN)
 
     font = QFont()
-    font.setFamilies(["Cambria", "Georgia", "DejaVu Serif", "Times New Roman"])
-    font.setPointSizeF(11.5)
+    # Cambria draws "fl" and "ñ" from parts, so they can't be searched or copied in the PDF.
+    font.setFamilies(["Times New Roman", "DejaVu Serif"])
+    font.setFeature(QFont.Tag("liga"), 0)
+    font.setPointSizeF(12)
     font.setHintingPreference(QFont.HintingPreference.PreferNoHinting)
     doc = QTextDocument()
     doc.documentLayout().setPaintDevice(writer)
