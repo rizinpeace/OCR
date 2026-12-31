@@ -1,0 +1,9 @@
+PySide6-Essentials==6.12.1
+pillow==13.0.0
+pillow-heif==1.9.0
+python-docx==1.2.0
+requests==2.34.2
+keyring==25.7.0
+rapidocr==3.10.1
+onnxruntime==1.32.0
+numpy==2.6.0
