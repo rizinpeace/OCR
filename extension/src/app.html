@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Image to Text</title>
+<link rel="icon" href="icons/48.png">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header>
+  <button id="folder" class="primary">Choose image folder…</button>
+  <button id="files">Add images…</button>
+  <span id="summary"></span>
+  <span class="spacer"></span>
+  <label>Read with
+    <select id="engine">
+      <option value="gemini">Gemini AI (best formatting)</option>
+      <option value="offline">Offline (basic text, no account)</option>
+    </select>
+  </label>
+  <label class="gemini">Model <select id="model"></select></label>
+  <button id="key" class="gemini"></button>
+  <label class="offline">Language
+    <select id="language">
+      <option value="eng">English</option>
+      <option value="fil">Filipino</option>
+      <option value="eng+fil">English and Filipino</option>
+    </select>
+  </label>
+</header>
+<div id="notice" role="status" hidden></div>
+<main>
+  <section id="pages" aria-label="Images">
+    <div class="tools">
+      <button id="up" title="Move up">↑<span class="sr">Move up</span></button>
+      <button id="down" title="Move down">↓<span class="sr">Move down</span></button>
+      <button id="sort">Sort by number</button>
+      <span class="spacer"></span>
+      <button id="remove">Remove</button>
+      <button id="clear">Clear</button>
+    </div>
+    <ol id="list"></ol>
+  </section>
+  <section id="view">
+    <div id="empty">
+      <h1>Turn page images into Word or PDF</h1>
+      <p>Choose the folder that holds your images, or drop images here. Pages are put in order by the number in the file name, and side-by-side book scans are read left page first.</p>
+      <p>To use images from a website, open that page and press the Image to Text button in Chrome's toolbar.</p>
+    </div>
+    <div id="detail" hidden>
+      <div class="tools">
+        <div role="tablist">
+          <button role="tab" id="tab-image" aria-controls="image-panel">Image</button>
+          <button role="tab" id="tab-text" aria-controls="text-panel">Text</button>
+        </div>
+        <span class="spacer"></span>
+        <label>Layout
+          <select id="layout">
+            <option value="auto">Detect automatically</option>
+            <option value="single">One page</option>
+            <option value="spread">Two pages, left then right</option>
+          </select>
+        </label>
+        <button id="rotate" title="Turn a quarter turn clockwise">Rotate</button>
+        <button id="same" title="Use this layout, cut line and rotation for every image">Use for all images</button>
+        <button id="again">Read again</button>
+      </div>
+      <div id="image-panel" role="tabpanel" aria-labelledby="tab-image">
+        <canvas id="preview"></canvas>
+        <p id="hint"></p>
+      </div>
+      <div id="text-panel" role="tabpanel" aria-labelledby="tab-text" hidden></div>
+    </div>
+  </section>
+</main>
+<footer>
+  <button id="convert" class="primary">Convert</button>
+  <button id="stop" hidden>Stop</button>
+  <progress id="progress" hidden></progress>
+  <span id="status" role="status"></span>
+  <span class="spacer"></span>
+  <label title="When off, text flows on and a paragraph cut by a page turn is rejoined">
+    <input type="checkbox" id="breaks"> Start each book page on a new page</label>
+  <label>Paper <select id="paper"><option>A4</option><option>Letter</option></select></label>
+  <button id="word">Save as Word</button>
+  <button id="pdf">Save as PDF</button>
+</footer>
+
+<dialog id="key-dialog" aria-labelledby="key-title">
+  <form method="dialog">
+    <h2 id="key-title">Gemini API key</h2>
+    <p>Get a key from <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">Google AI Studio</a> and paste it here.
+      Each page image is sent to Google to be read. Google may use content from its free tier to improve its products.</p>
+    <input id="key-input" type="password" autocomplete="off" aria-label="Gemini API key">
+    <p class="small">The key is stored in this Chrome profile without encryption. Don't save it on a shared computer. To delete it, clear the box and save.</p>
+    <p id="key-status" role="status"></p>
+    <div class="buttons"><button type="button" id="key-cancel">Cancel</button><button id="key-save" class="primary">Check and save</button></div>
+  </form>
+</dialog>
+
+<dialog id="grab-dialog" aria-labelledby="grab-title">
+  <h2 id="grab-title">Images from the page</h2>
+  <p id="grab-page" class="small"></p>
+  <div class="tools">
+    <button id="grab-all">Select all</button><button id="grab-none">Select none</button>
+    <span class="spacer"></span>
+    <label><input type="checkbox" id="grab-small"> Show small images</label>
+  </div>
+  <div id="grab-list"></div>
+  <p id="grab-status" role="status"></p>
+  <div class="buttons"><button id="grab-cancel">Close</button><button id="grab-allow" class="primary" hidden>Allow and get the rest</button><button id="grab-add" class="primary">Add</button></div>
+</dialog>
+<input type="file" id="file-input" multiple accept="image/*,.tif,.tiff,.heic,.heif" hidden>
+<script type="module" src="app.js"></script>
+</body>
+</html>

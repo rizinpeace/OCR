@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Image to Text</title>
+<style>
+  :root { color-scheme: light dark; --line: light-dark(#d5d9de, #444a52); --accent: light-dark(#1f4e8c, #8ab8f5); }
+  body { box-sizing: border-box; width: 310px; margin: 0; padding: 14px; font: 14px/1.4 system-ui, sans-serif; }
+  button { display: block; width: 100%; margin: 0 0 8px; padding: 10px 12px; text-align: left; font: inherit; color: inherit;
+    background: light-dark(#fff, #2a2e34); border: 1px solid var(--line); border-radius: 8px; cursor: pointer; }
+  button:hover { border-color: var(--accent); }
+  button b { display: block; }
+  button span { font-size: 12.5px; opacity: .75; }
+  p { margin: 4px 0 0; } p:empty { display: none; }
+</style>
+<button id="open"><b>Open the converter</b><span>Choose a folder of images</span></button>
+<button id="grab"><b>Get images from this page</b><span>Pick which ones to convert</span></button>
+<button id="capture"><b>Capture what I see</b><span>For online books: capture, turn the page, repeat</span></button>
+<p id="status" role="status"></p>
+<script type="module" src="popup.js"></script>
+</html>

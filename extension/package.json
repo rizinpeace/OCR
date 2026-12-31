@@ -1,0 +1,22 @@
+{
+  "name": "image-to-text-extension",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test test/unit.test.mjs",
+    "test:browser": "node --test test/browser.test.mjs"
+  },
+  "dependencies": {
+    "@tesseract.js-data/eng": "1.0.0",
+    "@tesseract.js-data/fil": "1.0.0",
+    "docx": "9.23.0",
+    "libheif-js": "1.23.7",
+    "tesseract.js": "7.0.0",
+    "utif2": "4.1.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}
