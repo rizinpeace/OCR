@@ -358,10 +358,10 @@ $("remove").onclick = async () => {
   select(items[i] ?? items[i - 1] ?? null);
 };
 $("clear").onclick = async () => {
+  await store.clear("web"); // First, so that an empty list means they are really gone.
   items = [];
   title = "Converted pages";
   $("list").replaceChildren();
-  await store.clear("web");
   notice("");
   $("status").textContent = "";
   select(null);

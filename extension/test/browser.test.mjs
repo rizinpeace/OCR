@@ -276,7 +276,17 @@ test("capturing what is on screen", async () => {
   await popup.waitForFunction(() => document.querySelector("#status").textContent.startsWith("Captured."));
   const page = await openApp();
   await page.waitForFunction(() => [...document.querySelectorAll("#list .name")].some((n) => /^Capture \d+ - Old Book Online/.test(n.textContent)));
+  await page.evaluate(() => new Promise((started) => { // Keep the database busy, so that clearing takes a while.
+    const opening = indexedDB.open("image-to-text");
+    opening.onsuccess = () => {
+      const store = opening.result.transaction("web", "readwrite").objectStore("web"), end = Date.now() + 700;
+      const spin = () => { if (Date.now() < end) store.count().onsuccess = spin; };
+      spin();
+      started();
+    };
+  }));
   await page.click("#clear");
+  await page.waitForSelector("#empty:visible");
   await page.reload();
   await page.waitForSelector("body[data-ready]");
   assert.equal(await page.locator("#list li").count(), 0);
