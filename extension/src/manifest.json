@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Image to Text",
+  "version": "1.0.0",
+  "description": "Turn page images from a folder or a website into one Word or PDF document.",
+  "minimum_chrome_version": "122",
+  "icons": { "16": "icons/16.png", "48": "icons/48.png", "128": "icons/128.png" },
+  "action": { "default_popup": "popup.html", "default_title": "Image to Text" },
+  "permissions": ["activeTab", "scripting", "storage", "unlimitedStorage"],
+  "optional_host_permissions": ["http://*/*", "https://*/*"],
+  "content_security_policy": {
+    "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"
+  }
+}
